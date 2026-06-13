@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIES | Yuer6327</title>
+<meta name="description" content="拉马努金模拟器">
+<link rel="icon" href="https://blog.yuer6327.top/favicon/gravatar.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#080808;--surface:rgba(255,255,255,.03);--rule:rgba(255,255,255,.1);--rule2:rgba(255,255,255,.05);--txt:#d4cdc0;--txt2:rgba(212,205,192,.4);--accent:#018574;--accent-dim:#0a5e53;--accent-glow:rgba(1,133,116,.12);--green:#3fb950;--green-bg:rgba(63,185,80,.08);--red:#e06c60;--red-bg:rgba(224,108,96,.08);--white:#efe9dd;--serif:'Cormorant Garamond','Iowan Old Style','Palatino Linotype',Georgia,serif;--mono:ui-monospace,'Cascadia Code','Fira Code','JetBrains Mono',SF Mono,Menlo,Consolas,monospace}
+body::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:180px}
+body::after{content:'';position:fixed;inset:0;z-index:9998;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.06) 2px,rgba(0,0,0,.06) 4px)}
+body{background:var(--bg);color:var(--txt);font-family:var(--mono);font-size:14px;line-height:1.6;min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(1,133,116,.25);color:var(--white)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:2px}
+.container{max-width:780px;margin:0 auto;padding:2.5rem 1.5rem 2rem;width:100%;flex:1}
+header{text-align:center;padding-bottom:1.8rem;border-bottom:1px solid var(--rule)}
+header h1{font-family:var(--mono);font-size:1rem;font-weight:400;letter-spacing:.45em;text-transform:uppercase;color:var(--txt);text-shadow:0 0 20px rgba(1,133,116,.15)}
+header h1 em{font-family:var(--serif);font-style:italic;letter-spacing:.08em;font-size:.95rem;color:var(--txt2);display:block;margin-top:.4rem;text-shadow:none}
+.search{margin-top:1.8rem}.search-row{display:flex;gap:.6rem;align-items:stretch}
+.search-row input[type=text]{flex:1;border:none;border-bottom:1px solid var(--rule);background:transparent;padding:.5rem 0;font-family:var(--mono);font-size:1rem;color:var(--white);outline:none;transition:border-color .3s,box-shadow .3s;caret-color:var(--accent)}
+.search-row input:focus{border-color:var(--accent-dim);box-shadow:0 1px 0 0 var(--accent-dim),0 4px 16px -6px rgba(1,133,116,.08)}
+.search-row input::placeholder{color:var(--txt2);font-style:normal}
+.search-row button,#goBtn{border:1px solid var(--accent-dim);background:transparent;border-radius:2px;padding:.45rem 1.3rem;font-family:var(--mono);font-size:.8rem;color:var(--accent);cursor:pointer;white-space:nowrap;transition:all .2s;letter-spacing:.06em;text-transform:uppercase}
+.search-row button:hover,#goBtn:hover{background:var(--accent);color:var(--bg);box-shadow:0 0 18px rgba(1,133,116,.2)}
+.search-row button:disabled,#goBtn:disabled{opacity:.3;cursor:wait;background:transparent;color:var(--accent-dim)}
+#stopBtn{border-color:var(--red);color:var(--red)}
+#stopBtn:not(:disabled):hover{background:var(--red);color:var(--bg);box-shadow:0 0 18px var(--red-bg)}
+#stopBtn:disabled{opacity:.25;cursor:default;border-color:var(--rule2);color:var(--txt2)}
+.presets{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.3rem}
+.presets button{font-family:var(--mono);font-size:.75rem;padding:.15rem .5rem;border:1px solid var(--rule2);background:transparent;border-radius:2px;color:var(--txt2);cursor:pointer;transition:all .2s}
+.presets button:hover{border-color:var(--accent-dim);color:var(--accent);background:var(--accent-glow)}
+.controls{margin-top:1.5rem;padding:.9rem 0;border-top:1px solid var(--rule2);border-bottom:1px solid var(--rule2);display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center}
+.control-group{display:flex;align-items:center;gap:.4rem}
+.control-group label{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--txt2)}
+.control-group select{font-family:var(--mono);font-size:.78rem;border:1px solid var(--rule);background:var(--bg);color:var(--txt);border-radius:2px;padding:.2rem .35rem}
+.control-group input[type=range]{width:80px;accent-color:var(--accent);height:2px;cursor:pointer}
+.level-val{font-family:var(--mono);font-size:.82rem;color:var(--accent);min-width:1.2em;text-align:center}
+.excludes{margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.excludes label{display:flex;align-items:center;gap:.25rem;font-family:var(--mono);font-size:.72rem;color:var(--txt2);cursor:pointer;user-select:none;transition:color .2s}
+.excludes label:hover{color:var(--txt)}
+.excludes input[type=checkbox]{accent-color:var(--accent-dim);width:12px;height:12px;cursor:pointer}
+#status{margin-top:1.2rem;min-height:1.3em;font-family:var(--mono);font-size:.75rem;color:var(--txt2);letter-spacing:.02em}
+.results-area{margin-top:1.5rem}
+.res-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.8rem}
+.res-header h2{font-family:var(--mono);font-size:.72rem;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--txt2)}
+.res-actions{display:flex;gap:.3rem}
+.res-actions button{font-family:var(--mono);font-size:.7rem;padding:.15rem .45rem;border:1px solid var(--rule2);background:transparent;border-radius:2px;color:var(--txt2);cursor:pointer;transition:all .2s}
+.res-actions button:hover{border-color:var(--accent-dim);color:var(--accent)}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;padding:.55rem 0;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:.65rem;font-weight:400;letter-spacing:.15em;text-transform:uppercase;color:var(--txt2)}
+thead th:first-child{padding-left:.1rem}thead th:not(:first-child){text-align:right}
+tbody td{padding:.5rem 0;border-bottom:1px solid var(--rule2);vertical-align:middle;font-size:.85rem}
+tbody td:first-child{padding-left:.1rem}tbody td:not(:first-child){text-align:right}
+tbody tr:last-child td{border-bottom:none}tbody tr{transition:background .2s}tbody tr:hover{background:rgba(1,133,116,.03)}
+@keyframes rowFloat{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.row-float{animation:rowFloat .32s ease-out both}
+.eq{font-family:var(--mono);font-size:.88rem;color:var(--white);white-space:nowrap;text-shadow:0 0 8px rgba(255,255,255,.04)}
+.root{font-family:var(--mono);color:var(--accent);font-size:.82rem;text-shadow:0 0 6px rgba(1,133,116,.1)}
+.err{font-family:var(--mono);color:var(--txt2);font-size:.78rem}
+.cpx{font-family:var(--mono);color:var(--accent-dim);font-size:.78rem}
+.match-tag{display:inline-block;font-family:var(--mono);font-size:.6rem;padding:.06rem .35rem;border-radius:2px;margin-left:.5rem;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle;position:relative;top:-1px}
+.tag-exact{background:var(--green-bg);color:var(--green);text-shadow:0 0 6px rgba(63,185,80,.15)}
+.tag-close{background:var(--red-bg);color:var(--red)}
+.empty-cell{text-align:center!important;color:var(--txt2);padding:2rem 1rem;font-style:italic;font-family:var(--serif)}
+.show-more{text-align:center;margin-top:1rem}
+.show-more button{font-family:var(--mono);font-size:.78rem;padding:.3rem .9rem;border:1px solid var(--rule);background:transparent;border-radius:2px;color:var(--accent-dim);cursor:pointer;transition:all .2s}
+.show-more button:hover{border-color:var(--accent);color:var(--accent)}
+.ornament{text-align:center;margin:2rem 0 0;font-size:.6rem;color:var(--rule2);letter-spacing:.8em;text-shadow:0 0 4px rgba(1,133,116,.06)}
+footer{text-align:center;padding:2rem 1rem;font-family:var(--serif);font-size:.72rem;color:var(--txt2);border-top:1px solid var(--rule2);margin-top:1.5rem;letter-spacing:.02em;font-style:italic}
+footer a{color:var(--accent-dim)}footer a:hover{color:var(--accent)}
+footer .footer-copy{display:inline-block;margin-top:.35rem;font-style:normal;font-size:.68rem}
+@media(max-width:600px){.container{padding:1.8rem 1rem 1.5rem}.search-row{flex-direction:column;gap:.4rem}.controls{gap:.8rem}.res-header{flex-direction:column;gap:.4rem}thead th,tbody td{font-size:.78rem}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header><h1>RIES<em>inverse equation solver</em></h1></header>
+  <section class="search">
+    <div class="search-row">
+      <input type="text" id="target" placeholder="enter a number…" value="2.5063" spellcheck="false" autocomplete="off">
+      <button id="goBtn" onclick="doSearch()">Solve</button>
+      <button id="stopBtn" onclick="stopSearch()" disabled>Stop</button>
+    </div>
+    <div class="presets">
+      <button onclick="setTarget('3.14159265358979')">π</button>
+      <button onclick="setTarget('2.71828182845905')">e</button>
+      <button onclick="setTarget('1.61803398874989')">φ</button>
+      <button onclick="setTarget('1.41421356237310')">√2</button>
+      <button onclick="setTarget('1.73205080756888')">√3</button>
+      <button onclick="setTarget('2.50662827463100')">√(2π)</button>
+      <button onclick="setTarget('1.25331413731550')">√(π/2)</button>
+      <button onclick="setTarget('0.57721566490153')">γ</button>
+      <button onclick="setTarget('0.69314718055995')">ln2</button>
+      <button onclick="setTarget('1729')">1729</button>
+      <button onclick="setTarget('7.38905609893064')">e²</button>
+    </div>
+  </section>
+  <div class="controls">
+    <div class="control-group">
+      <label for="level">Search depth</label>
+      <input type="range" id="level" min="1" max="5" value="3" oninput="document.getElementById('lv').textContent=this.value">
+      <span class="level-val" id="lv">3</span>
+    </div>
+    <div class="control-group">
+      <label for="matchType">Match</label>
+      <select id="matchType"><option value="any">any equation</option><option value="exact">exact only</option></select>
+    </div>
+  </div>
+  <div class="excludes">
+    <label><input type="checkbox" id="xpi"> π</label>
+    <label><input type="checkbox" id="xe"> e</label>
+    <label><input type="checkbox" id="xphi"> φ</label>
+    <label><input type="checkbox" id="xln"> ln</label>
+    <label><input type="checkbox" id="xexp"> exp</label>
+    <label><input type="checkbox" id="xcos"> cos</label>
+    <label><input type="checkbox" id="xsin"> sin</label>
+    <label><input type="checkbox" id="xtan"> tan</label>
+    <label><input type="checkbox" id="xcospi"> cosπ</label>
+    <label><input type="checkbox" id="xsinpi"> sinπ</label>
+    <label><input type="checkbox" id="xpow"> x^n</label>
+  </div>
+  <div id="status"></div>
+  <section id="resultsArea" class="results-area" style="display:none">
+    <div class="res-header"><h2 id="resTitle">Results</h2><div class="res-actions"><button onclick="copyResults()">Copy</button><button onclick="shareResults()">Share URL</button></div></div>
+    <table><thead><tr><th>Equation</th><th>Root</th><th>Distance</th><th>Cost</th></tr></thead><tbody id="tbody"></tbody></table>
+  </section>
+  <div class="ornament">· · ·</div>
+</div>
+<footer>RIES algorithm © <a href="https://mrob.com/pub/ries/">Robert P. Munafo</a>. JS reimplementation. See also <a href="https://lib.rs/crates/ries">ries-rs</a> by Maxwell Santoro.<br><span class="footer-copy">Copyright &copy; 2026 By <a href="https://www.yuer6327.top" target="_blank" rel="noopener">Yuer6327</a> &nbsp;&middot;&nbsp; UTC+8 <span id="footer-clock"></span></span></footer>
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════
+   RIES — binary-search on sorted constants
+   Architecture based on Demo/ries-script.js by cybcat
+   ═══════════════════════════════════════════════════════════ */
+
+const UNARY = [
+  {sym:'neg',w:1,f:a=>-a,s:a=>'-('+a+')'},
+  {sym:'recip',w:2,f:a=>Math.abs(a)>1e-12?1/a:NaN,s:a=>'1/('+a+')'},
+  {sym:'sq',w:2,f:a=>a*a,s:a=>'('+a+')²'},
+  {sym:'sqrt',w:2,f:a=>a>=0?Math.sqrt(a):NaN,s:a=>'√('+a+')'},
+  {sym:'ln',w:3,f:a=>a>0?Math.log(a):NaN,s:a=>'ln('+a+')'},
+  {sym:'exp',w:3,f:a=>Math.abs(a)<16?Math.exp(a):NaN,s:a=>'exp('+a+')'},
+  {sym:'sinpi',w:4,f:a=>Math.sin(Math.PI*a),s:a=>'sinπ('+a+')'},
+  {sym:'cospi',w:4,f:a=>Math.cos(Math.PI*a),s:a=>'cosπ('+a+')'},
+];
+const BINARY = [
+  {sym:'+',w:1,comm:true,f:(a,b)=>a+b,s:(a,b)=>a+'+'+b},
+  {sym:'-',w:1,comm:false,f:(a,b)=>a-b,s:(a,b)=>a+'-'+b},
+  {sym:'*',w:1,comm:true,f:(a,b)=>a*b,s:(a,b)=>a+'·'+b},
+  {sym:'/',w:2,comm:false,f:(a,b)=>Math.abs(b)>1e-12?a/b:NaN,s:(a,b)=>a+'/'+b},
+  {sym:'^',w:3,comm:false,f:(a,b)=>{if(b===0)return 1;if(b===1)return a;if(b===2)return a*a;if(b===3)return a*a*a;if(a<0&&b!==Math.floor(b))return NaN;if(a===0&&b<0)return NaN;const r=Math.pow(a,b);return isFinite(r)?r:NaN},s:(a,b)=>a+'^'+b},
+  {sym:'nrt',w:3,comm:false,f:(a,b)=>b>0&&a>=0?Math.pow(b,1/a):NaN,s:(a,b)=>a+'√'+b},
+];
+
+// ── Constants generator (RHS, no x) ───────────────────────
+function generateConstants(settings) {
+  const maxC = [0,7,9,11,13,15,17,19,21,23][settings.level]||11;
+  const maxExpr = [0,2000,5000,12000,25000,50000,80000,120000,180000,250000][settings.level]||12000;
+  const CAP=500, LEVEL_CAP=5000;
+  const seen={}, all=[], byC=new Map();
+
+  function flushLevel(buf, c){
+    buf.sort((a,b)=>a.c-b.c||a.s.length-b.s.length);
+    if(buf.length>LEVEL_CAP)buf.length=LEVEL_CAP;
+    for(const e of buf){
+      if(!isFinite(e.v)||Math.abs(e.v)>1e12)continue;
+      const k=e.v.toPrecision(10)+'|'+e.s;
+      if(seen[k])continue; seen[k]=1; all.push(e);
+      if(!byC.has(c))byC.set(c,[]);
+      const a=byC.get(c); if(a.length<CAP)a.push(e);
+    }
+  }
+
+  function add(e){
+    if(!isFinite(e.v)||Math.abs(e.v)>1e12)return;
+    const k=e.v.toPrecision(10)+'|'+e.s;
+    if(seen[k])return;
+    seen[k]=1; all.push(e);
+    if(!byC.has(e.c))byC.set(e.c,[]);
+    const a=byC.get(e.c); a.push(e);
+    if(a.length>CAP*2){a.sort((x,y)=>x.c-y.c||x.s.length-y.s.length);a.length=CAP}
+  }
+
+  for(let i=1;i<=9;i++) add({s:String(i),v:i,c:1});
+  if(!settings.exclC.has('pi')) add({s:'π',v:Math.PI,c:2});
+  if(!settings.exclC.has('e'))  add({s:'e',v:Math.E,c:2});
+  if(!settings.exclC.has('phi'))add({s:'φ',v:(1+Math.sqrt(5))/2,c:2});
+
+  const unOps=UNARY.filter(op=>!settings.exclU.has(op.sym));
+  const binOps=BINARY.filter(op=>!settings.exclB.has(op.sym));
+
+  for(let c=2;c<=maxC;c++){
+    const buf=[];
+    // Unary: from byC[c-w]
+    for(const op of unOps){
+      const src=byC.get(c-op.w); if(!src)continue;
+      for(const a of src){
+        const v=op.f(a.v); buf.push({s:op.s(a.s),v,c});
+      }
+    }
+    // Binary: combine complementary complexity levels
+    for(const op of binOps){
+      for(const[ca,A]of byC){
+        const cb=c-ca-op.w; if(cb<1)continue;
+        const B=byC.get(cb); if(!B)continue;
+        const Al=A.slice(0,CAP),Bl=B.slice(0,CAP);
+        for(const a of Al){ for(const b of Bl){
+          if(op.comm&&a.s>b.s)continue;
+          buf.push({s:op.s(a.s,b.s),v:op.f(a.v,b.v),c});
+        }}
+      }
+    }
+    flushLevel(buf, c);
+  }
+  // Sort all by complexity, cap to maxExpr
+  all.sort((a,b)=>a.c-b.c);
+  if(all.length>maxExpr)all.length=maxExpr;
+  // Sort all by complexity, cap to maxExpr (already done above)
+  return all;
+}
+
+// ── LHS generator (contains x) ────────────────────────────
+function generateLHS(constants, settings) {
+  const maxC = [0,6,8,10,12,14,16,18,20,22][settings.level]||10;
+  const maxForms = [0,700,1800,4200,7800,12500,19000,28000,40000,55000][settings.level]||4200;
+  const CAP = 200;
+  const seen={}, all=[], byC=new Map();
+
+  function valAt(fn){try{const v=fn(settings.target);return isFinite(v)?v:NaN}catch{return NaN}}
+  function add(e){
+    const v=valAt(e.fn); if(!isFinite(v)||Math.abs(v)>1e12)return;
+    const k=e.c+'|'+v.toPrecision(10)+'|'+e.s;
+    if(seen[k])return;
+    seen[k]=1; all.push(e);
+    if(!byC.has(e.c))byC.set(e.c,[]);
+    const a=byC.get(e.c); if(a.length<CAP)a.push(e);
+  }
+
+  add({s:'x',c:1,fn:x=>x});
+  const unOps=UNARY.filter(op=>!settings.exclU.has(op.sym));
+  const binOps=BINARY.filter(op=>!settings.exclB.has(op.sym));
+
+  for(let c=2;c<=maxC;c++){
+    for(const op of unOps){
+      const src=byC.get(c-op.w); if(!src)continue;
+      for(const a of src) add({s:op.s(a.s),c,fn:x=>op.f(a.fn(x))});
+    }
+    for(const op of binOps){
+      for(const[ca,A]of byC){
+        const cb=c-ca-op.w; if(cb<1)continue;
+        const B=constants.filter(k=>k.c===cb); if(!B.length)continue;
+        for(const a of A){ for(const b of B.slice(0,CAP)){
+          add({s:op.s(a.s,b.s),c,fn:x=>op.f(a.fn(x),b.v)});
+          if(!op.comm) add({s:op.s(b.s,a.s),c,fn:x=>op.f(b.v,a.fn(x))});
+        }}
+      }
+    }
+  }
+  all.sort((a,b)=>a.c-b.c);
+  if(all.length>maxForms)all.length=maxForms;
+  return all;
+}
+
+// ── Utilities ──────────────────────────────────────────────
+function hasVar(e){if(!e)return false;if(e.type==='var')return true;if(e.type==='const')return false;return Array.isArray(e.children)&&e.children.some(hasVar)}
+
+// ── Newton refinement ──────────────────────────────────────
+function refineRoot(fn,rhs,target){
+  let x=target;
+  for(let i=0;i<8;i++){
+    let y;try{y=fn(x)-rhs}catch{return NaN}
+    if(!isFinite(y))return NaN;
+    const h=1e-6*Math.max(1,Math.abs(x));
+    let dy;try{dy=(fn(x+h)-fn(x-h))/(2*h)}catch{return NaN}
+    if(!isFinite(dy)||Math.abs(dy)<1e-11)break;
+    const nx=x-y/dy;
+    if(!isFinite(nx)||Math.abs(nx)>1e12)return NaN;
+    if(Math.abs(nx-x)<1e-13*Math.max(1,Math.abs(x))){x=nx;break}
+    x=nx;
+  }
+  return x;
+}
+
+// ── Equation search (binary search on sorted constants) ────
+// ── Main search (progressive rendering) ────────────────────
+let _stop=false;
+function stopSearch(){_stop=true;document.getElementById('stopBtn').disabled=true}
+
+function doSearch(){
+  const input=document.getElementById('target').value.trim();
+  const target=parseFloat(input);
+  if(!isFinite(target)||target===0){alert('Enter a non-zero real number.');return}
+  const level=Math.max(1,Math.min(5,parseInt(document.getElementById('level').value)||3));
+  const matchType=document.getElementById('matchType').value;
+  const exclC=new Set();
+  if(document.getElementById('xpi').checked)exclC.add('pi');
+  if(document.getElementById('xe').checked)exclC.add('e');
+  if(document.getElementById('xphi').checked)exclC.add('phi');
+  const exclU=new Set();
+  const uMap={xln:'ln',xexp:'exp',xsin:'sin',xcos:'cos',xtan:'tan',xsinpi:'sinpi',xcospi:'cospi'};
+  ['xln','xexp','xcos','xsin','xtan','xcospi','xsinpi'].forEach(id=>{if(document.getElementById(id).checked&&uMap[id])exclU.add(uMap[id])});
+  const exclB=new Set();
+  if(document.getElementById('xpow').checked){exclB.add('^');exclB.add('nrt')}
+
+  const settings={target,level,matchType,tol:Math.max(1e-6,Math.abs(target)*0.01),exclC,exclU,exclB};
+  const LEVEL_MAX=[null,[0,5,5],[0,6,6],[0,7,7],[0,8,8],[0,10,9]];
+  const maxL=LEVEL_MAX[level][1],maxR=LEVEL_MAX[level][2];
+
+  const statusEl=document.getElementById('status');
+  const btn=document.getElementById('goBtn');
+  const area=document.getElementById('resultsArea');
+  const tbody=document.getElementById('tbody');
+  const title=document.getElementById('resTitle');
+
+  let dots=0;statusEl.textContent='generating constants…';
+  const timer=setInterval(()=>{dots=(dots+1)%4;statusEl.textContent='searching'+'.'.repeat(dots)},400);
+  btn.disabled=true;
+  _stop=false;
+  document.getElementById('stopBtn').disabled=false;
+  area.style.display='block';
+  title.textContent='Searching…';
+  tbody.innerHTML='';
+
+  let t0;
+  const seen=new Set();
+  let constants,lhs,sortedRhs,lhsIdx;
+  let phase='init';
+
+  function step(){
+    if(_stop){clearInterval(timer);statusEl.textContent='Stopped.'+((totalFound)?(' '+totalFound+' equation'+(totalFound!==1?'s':'')+' shown'):'');btn.disabled=false;return}
+    if(phase==='init'){
+      t0=performance.now();
+      constants=generateConstants(settings);
+      statusEl.textContent='generating expressions…';
+      phase='lhs';
+      setTimeout(step,0);
+      return;
+    }
+    if(phase==='lhs'){
+      lhs=generateLHS(constants,settings);
+      sortedRhs=constants.slice().sort((a,b)=>a.v-b.v);
+      lhsIdx=0;
+      statusEl.textContent='searching…';
+      phase='search';
+      setTimeout(step,0);
+      return;
+    }
+    if(phase==='search'){
+      const BATCH=200;
+      const end=Math.min(lhsIdx+BATCH,lhs.length);
+      const batch=[];
+
+      for(let i=lhsIdx;i<end;i++){
+        const f=lhs[i];
+        let fv;try{fv=f.fn(target)}catch{continue}
+        if(!isFinite(fv))continue;
+        const pos=lowerBound(sortedRhs,fv);
+        for(let j=Math.max(0,pos-8);j<Math.min(sortedRhs.length,pos+9);j++){
+          const rhs=sortedRhs[j];
+          const root=refineRoot(f.fn,rhs.v,target);
+          if(!isFinite(root))continue;
+          const err=Math.abs(root-target);
+          if(err>settings.tol)continue;
+          let residual;try{residual=Math.abs(f.fn(root)-rhs.v)}catch{continue}
+          if(!isFinite(residual)||residual>1e-7*Math.max(1,Math.abs(rhs.v)))continue;
+          let fv2;try{fv2=f.fn(target+1)}catch{continue}
+          if(isFinite(fv2)&&Math.abs(fv2-fv)<1e-14)continue;
+          if(Math.abs(rhs.v)<1e-6)continue;
+          const eq=f.s+' = '+rhs.s;
+          if(seen.has(eq))continue;
+          seen.add(eq);
+          batch.push({eq,err,exact:err<1e-12,c:f.c+rhs.c,root});
+        }
+      }
+
+      // Sort batch: exact first, then by distance, then cost
+      batch.sort((a,b)=>(a.exact===b.exact?0:a.exact?-1:1)||(a.err-b.err)||(a.c-b.c));
+      for(const r of batch) renderQueue.push(r);
+      totalFound+=batch.length;
+      if(!renderBusy) flushRender();
+
+      lhsIdx=end;
+      title.textContent=`ries ${target} → ${totalFound} equation${totalFound!==1?'s':''}…`;
+
+      if(lhsIdx<lhs.length){
+        statusEl.textContent=`searching… ${lhsIdx}/${lhs.length} expressions`;
+        setTimeout(step,0);
+        return;
+      }
+
+      // Search done — wait for render queue to drain, then finalize
+      const dt=((performance.now()-t0)/1000).toFixed(2);
+      clearInterval(timer);
+      let msg=`${totalFound} equation${totalFound!==1?'s':''} found in ${dt}s · depth ${level}`;
+      const ex=[];
+      if(exclC.has('pi'))ex.push('π');if(exclC.has('e'))ex.push('e');if(exclC.has('phi'))ex.push('φ');
+      if(exclB.size)ex.push('x^n');exclU.forEach(u=>ex.push(u));
+      if(ex.length)msg+=' · excl '+ex.join(', ');
+      statusEl.textContent=msg;
+      if(!totalFound){
+        title.textContent='No results';
+        tbody.innerHTML='<tr><td colspan="4" class="empty-cell">No equations found. Try higher depth or fewer exclusions.</td></tr>';
+      }else{
+        title.textContent=`ries ${target} → ${totalFound} equation${totalFound!==1?'s':''}`;
+      }
+      btn.disabled=false;
+    }
+  }
+  // Render queue: one result at a time, 60ms apart
+  const renderQueue=[];
+  let renderBusy=false;
+  function flushRender(){
+    if(_stop||!renderQueue.length){renderBusy=false;if(!_stop)document.getElementById('stopBtn').disabled=true;return}
+    renderBusy=true;
+    const r=renderQueue.shift();
+    insertSorted(r);
+    totalDisplayed++;
+    title.textContent=`ries ${target} → ${totalFound} equation${totalFound!==1?'s':''}` +
+      (totalDisplayed<totalFound ? ` (${totalDisplayed} shown)` : '');
+    setTimeout(flushRender,60);
+  }
+  function insertSorted(r){
+    const tr=document.createElement('tr');
+    tr.className='row-float';
+    const tag=r.exact?'<span class="match-tag tag-exact">exact</span>':'<span class="match-tag tag-close">close</span>';
+    tr.dataset.err=String(r.err);
+    tr.dataset.c=String(r.c);
+    tr.innerHTML=`<td class="eq">${esc(r.eq)} ${tag}</td><td class="root">${fmtNum(r.root||target)}</td><td class="err">${fmtErr(r.err)}</td><td class="cpx">{${r.c}}</td>`;
+    // Find insertion point: after all rows with lower (err,c) sort key
+    const rows=tbody.children;
+    let inserted=false;
+    for(let k=0;k<rows.length;k++){
+      const oe=parseFloat(rows[k].dataset.err)||Infinity;
+      const oc=parseInt(rows[k].dataset.c)||Infinity;
+      if(r.err<oe||(r.err===oe&&r.c<oc)){
+        tbody.insertBefore(tr,rows[k]);
+        inserted=true;
+        break;
+      }
+    }
+    if(!inserted) tbody.appendChild(tr);
+  }
+  let totalFound=0,totalDisplayed=0;
+  setTimeout(step,50);
+}
+
+function lowerBound(arr,v){let lo=0,hi=arr.length;while(lo<hi){const mid=(lo+hi)>>1;if(arr[mid].v<v)lo=mid+1;else hi=mid}return lo}
+
+// ── UI ─────────────────────────────────────────────────────
+function fmtNum(n){return!isFinite(n)?'—':n.toPrecision(12).replace(/\.?0+$/,'')}
+function fmtErr(err){if(err===0)return'exact';const m=-Math.floor(Math.log10(err));if(m<=0)return err.toFixed(4);if(m>15)return'~0 ('+m+' digits)';return'~10⁻'+String(m).split('').map(c=>({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'})[c]||c).join('')}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ── Copy / Share ───────────────────────────────────────────
+function copyResults(){const rows=document.querySelectorAll('#tbody tr');if(!rows.length)return;let t='';rows.forEach(r=>{const c=r.querySelectorAll('td');if(c.length>=4)t+=c[0].textContent.replace(/exact|close/g,'').trim()+'    '+c[1].textContent+'    '+c[2].textContent+'    '+c[3].textContent+'\n'});navigator.clipboard.writeText(t).then(()=>{document.getElementById('status').textContent='Copied.'}).catch(()=>{})}
+function shareResults(){const tgt=document.getElementById('target').value.trim(),lv=document.getElementById('level').value,ex=[];['xpi','xe','xphi','xln','xexp','xcos','xsin','xtan','xcospi','xsinpi','xpow'].forEach(id=>{if(document.getElementById(id).checked)ex.push(id)});const p=new URLSearchParams({t:tgt,l:lv});if(ex.length)p.set('x',ex.join(','));const base=location.origin==='null'?location.pathname:location.origin+location.pathname;const url=base+'?'+p.toString();navigator.clipboard.writeText(url).then(()=>{document.getElementById('status').textContent='Share URL copied.'}).catch(()=>{prompt('Share URL:',url)})}
+
+// ── Init ───────────────────────────────────────────────────
+function setTarget(v){document.getElementById('target').value=v;doSearch()}
+document.getElementById('target').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
+(function init(){const p=new URLSearchParams(location.search);if(p.has('t')){document.getElementById('target').value=p.get('t');if(p.has('l'))document.getElementById('level').value=p.get('l');document.getElementById('lv').textContent=document.getElementById('level').value;if(p.has('x'))p.get('x').split(',').forEach(id=>{const el=document.getElementById(id);if(el)el.checked=true})}})();
+</script>
+<script>
+(function(){
+  function pad(n){return n<10?'0'+n:''+n}
+  function tick(){
+    var d=new Date();
+    var utc=d.getTime()+d.getTimezoneOffset()*60000;
+    var t=new Date(utc+8*3600000);
+    document.getElementById('footer-clock').textContent=
+      t.getFullYear()+'/'+pad(t.getMonth()+1)+'/'+pad(t.getDate())+' '+pad(t.getHours())+':'+pad(t.getMinutes())+':'+pad(t.getSeconds());
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
